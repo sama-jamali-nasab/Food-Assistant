@@ -1,7 +1,8 @@
 package com.example.sofrehyar.presentation.navigation
 
 sealed class Screen(val route: String) {
-    // صفحات احراز هویت
+    // صفحات معرفی و احراز هویت
+    object Welcome : Screen("welcome")
     object Login : Screen("login")
     object Register : Screen("register")
 

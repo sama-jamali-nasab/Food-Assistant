@@ -21,7 +21,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -32,28 +32,30 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sofrehyar.core.util.toFa
+import com.example.sofrehyar.ui.theme.SofrehColors
+import com.example.sofrehyar.ui.theme.SofrehText
 
-// پالت رنگی اختصاصی
-val PrimaryOrange = Color(0xFFF05D0E)
-val LightOrangeBg = Color(0xFFFFF3EC)
-val TextDark = Color(0xFF222222)
-val TextMuted = Color(0xFF757575)
-val BorderDashedColor = Color(0xFFFFCCAA)
-val CardBg = Color(0xFFFFFFFF)
-val ScreenBg = Color(0xFFFAFAFA)
-val SearchBoxBg = Color(0xFFF3F1EC)
+// پالت رنگی برای سازگاری با سایر فایل‌های بخش دستور پخت
+val PrimaryOrange = SofrehColors.Rose
+val LightOrangeBg = SofrehColors.RoseSoft
+val TextDark = SofrehColors.Ink
+val TextMuted = SofrehColors.Muted
+val BorderDashedColor = SofrehColors.Peach
+val CardBg = SofrehColors.Paper
+val ScreenBg = SofrehColors.Canvas
+val SearchBoxBg = SofrehColors.Canvas
 
 data class PantryIngredient(
     val id: Int,
     val name: String,
-    val isSelected: Boolean = false
+    val isSelected: Boolean = false,
 )
 
 enum class MealType(val title: String, val apiValue: String) {
     BREAKFAST("صبحانه", "breakfast"),
     LUNCH("ناهار", "lunch"),
     DINNER("شام", "dinner"),
-    SNACK("میان‌وعده", "snack")
+    SNACK("میان‌وعده", "snack"),
 }
 
 private fun String.normalizeFa(): String =
@@ -66,14 +68,13 @@ private fun String.normalizeFa(): String =
 @Composable
 fun RecipeSelectionScreen(
     pantryItems: List<PantryIngredient>,
-    onSuggestClick: (mealType: MealType, servings: Int, ingredients: List<PantryIngredient>) -> Unit = { _, _, _ -> }
+    onSuggestClick: (mealType: MealType, servings: Int, ingredients: List<PantryIngredient>) -> Unit = { _, _, _ -> },
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         var selectedMeal by remember { mutableStateOf(MealType.LUNCH) }
         var servingsCount by remember { mutableIntStateOf(2) }
         var searchQuery by remember { mutableStateOf("") }
 
-        // مواد از انبار واقعی کاربر می‌آید؛ وضعیت انتخاب اقلام قبلی هنگام به‌روزرسانی حفظ می‌شود
         var ingredients by remember { mutableStateOf(pantryItems) }
         LaunchedEffect(pantryItems) {
             val previousSelection = ingredients.associate { it.id to it.isSelected }
@@ -92,218 +93,204 @@ fun RecipeSelectionScreen(
             }
         }
 
-        Scaffold(
-            containerColor = ScreenBg,
-            bottomBar = {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 16.dp)
-                ) {
-                    Button(
-                        enabled = selectedCount > 0,
-                        onClick = {
-                            val selectedList = ingredients.filter { it.isSelected }
-                            onSuggestClick(selectedMeal, servingsCount, selectedList)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
-                    ) {
-                        Text(
-                            text = "پیشنهاد غذا با ${selectedCount.toFa()} ماده (${servingsCount.toFa()} نفر)",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                }
-            }
-        ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(SofrehColors.Canvas)
+                .systemBarsPadding(),
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
                     .padding(horizontal = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
-                    text = "امشب چی بپزیم؟",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextDark
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "مواد اولیه‌ات رو انتخاب کن تا بهترین پیشنهاد پخت را دریافت کنی.",
-                    fontSize = 13.sp,
-                    color = TextMuted,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // بخش انتخاب وعده
-                Text(
-                    text = "کدوم وعده؟",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextDark,
+                // Header
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Start
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    MealType.entries.forEach { meal ->
-                        val isSelected = (meal == selectedMeal)
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(44.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(if (isSelected) PrimaryOrange else Color.White)
-                                .border(
-                                    width = 1.dp,
-                                    color = if (isSelected) PrimaryOrange else Color(0xFFEEEEEE),
-                                    shape = RoundedCornerShape(14.dp)
-                                )
-                                .clickable { selectedMeal = meal },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = meal.title,
-                                fontSize = 13.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) Color.White else TextDark
-                            )
+                    Text(
+                        text = "پیشنهاد هوشمند پخت",
+                        style = SofrehText.Caption.copy(color = SofrehColors.Muted, fontWeight = FontWeight.Medium),
+                    )
+                    Text(
+                        text = "امشب چی بپزم؟",
+                        style = SofrehText.Title.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = SofrehColors.Ink),
+                    )
+                    Text(
+                        text = "مواد اولیه‌ات رو انتخاب کن تا بهترین پیشنهاد پخت رو بگیری.",
+                        style = SofrehText.Body.copy(color = SofrehColors.Muted),
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Meal Type Selector
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = "کدوم وعده؟",
+                        style = SofrehText.Caption.copy(fontWeight = FontWeight.Bold, color = SofrehColors.Ink),
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        MealType.entries.forEach { meal ->
+                            val isSelected = (meal == selectedMeal)
+                            Surface(
+                                onClick = { selectedMeal = meal },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(40.dp),
+                                shape = RoundedCornerShape(50),
+                                color = if (isSelected) SofrehColors.Ink else SofrehColors.Paper,
+                                border = if (isSelected) null else BorderStroke(1.dp, SofrehColors.Hairline),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = meal.title,
+                                        style = SofrehText.Caption.copy(
+                                            fontSize = 12.sp,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (isSelected) SofrehColors.Paper else SofrehColors.Ink,
+                                        ),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // بخش تعداد نفرات (در RTL: عنوان سمت راست و دکمه‌ها سمت چپ)
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = CardBg),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                // Servings Stepper Card
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .shadow(4.dp, RoundedCornerShape(16.dp), spotColor = Color(0x143E2E28)),
+                    shape = RoundedCornerShape(16.dp),
+                    color = SofrehColors.Paper,
+                    border = BorderStroke(1.dp, SofrehColors.Hairline),
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Box(
                                 modifier = Modifier
                                     .size(40.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(LightOrangeBg),
-                                contentAlignment = Alignment.Center
+                                    .background(SofrehColors.RoseSoft, CircleShape),
+                                contentAlignment = Alignment.Center,
                             ) {
-                                Icon(Icons.Outlined.Group, null, tint = PrimaryOrange, modifier = Modifier.size(22.dp))
+                                Icon(Icons.Outlined.Group, null, tint = SofrehColors.Rose, modifier = Modifier.size(20.dp))
                             }
-                            Column(horizontalAlignment = Alignment.Start) {
-                                Text("تعداد نفرات", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextDark)
-                                Text("تنظیم مقدار مواد اولیه", fontSize = 11.sp, color = TextMuted)
+                            Column {
+                                Text("تعداد نفرات", style = SofrehText.Title.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = SofrehColors.Ink))
+                                Text("تنظیم مقدار مواد اولیه", style = SofrehText.Caption.copy(fontSize = 11.sp, color = SofrehColors.Muted))
                             }
                         }
 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(PrimaryOrange)
-                                    .clickable { servingsCount++ },
-                                contentAlignment = Alignment.Center
+                            Surface(
+                                onClick = { servingsCount++ },
+                                shape = CircleShape,
+                                color = SofrehColors.Rose,
+                                modifier = Modifier.size(32.dp),
                             ) {
-                                Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.Add, null, tint = SofrehColors.Ink, modifier = Modifier.size(18.dp))
+                                }
                             }
-                            Text(servingsCount.toFa(), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextDark)
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFFF5F5F5))
-                                    .clickable { if (servingsCount > 1) servingsCount-- },
-                                contentAlignment = Alignment.Center
+                            Text(servingsCount.toFa(), style = SofrehText.Title.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = SofrehColors.Ink))
+                            Surface(
+                                onClick = { if (servingsCount > 1) servingsCount-- },
+                                shape = CircleShape,
+                                color = SofrehColors.Canvas,
+                                border = BorderStroke(1.dp, SofrehColors.Hairline),
+                                modifier = Modifier.size(32.dp),
                             ) {
-                                Icon(Icons.Default.Remove, null, tint = TextDark, modifier = Modifier.size(20.dp))
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.Remove, null, tint = SofrehColors.Ink, modifier = Modifier.size(18.dp))
+                                }
                             }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // لیست مواد غذایی
-                Card(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = CardBg),
-                    border = BorderStroke(1.5.dp, BorderDashedColor)
+                // Ingredients List Card
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .shadow(6.dp, RoundedCornerShape(20.dp), spotColor = Color(0x143E2E28)),
+                    shape = RoundedCornerShape(20.dp),
+                    color = SofrehColors.Paper,
+                    border = BorderStroke(1.dp, SofrehColors.Hairline),
                 ) {
-                    Column(modifier = Modifier.fillMaxSize().padding(14.dp)) {
-                        // نوار جستجو
-                        Box(
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                    ) {
+                        // Search Box
+                        Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(44.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(SearchBoxBg)
-                                .padding(horizontal = 12.dp),
-                            contentAlignment = Alignment.CenterStart
+                                .height(44.dp),
+                            shape = RoundedCornerShape(50),
+                            color = SofrehColors.Canvas,
+                            border = BorderStroke(1.dp, SofrehColors.Hairline),
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(Icons.Default.Search, null, tint = Color.Gray, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.Search, null, tint = SofrehColors.Muted, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Box(modifier = Modifier.weight(1f)) {
                                     if (searchQuery.isEmpty()) {
                                         Text(
                                             text = "جستجو در مواد اولیه...",
-                                            fontSize = 13.sp,
-                                            color = TextMuted
+                                            style = SofrehText.FieldPlaceholder.copy(fontSize = 12.sp),
                                         )
                                     }
                                     BasicTextField(
                                         value = searchQuery,
                                         onValueChange = { searchQuery = it },
                                         modifier = Modifier.fillMaxWidth(),
-                                        textStyle = TextStyle(fontSize = 13.sp, color = TextDark, textAlign = TextAlign.Start),
-                                        cursorBrush = SolidColor(PrimaryOrange),
-                                        singleLine = true
+                                        textStyle = TextStyle(fontSize = 13.sp, color = SofrehColors.Ink, textAlign = TextAlign.Start),
+                                        cursorBrush = SolidColor(SofrehColors.Ink),
+                                        singleLine = true,
                                     )
                                 }
                                 if (searchQuery.isNotEmpty()) {
                                     Icon(
                                         imageVector = Icons.Default.Close,
                                         contentDescription = "پاک کردن جستجو",
-                                        tint = Color.Gray,
+                                        tint = SofrehColors.Muted,
                                         modifier = Modifier
-                                            .size(18.dp)
-                                            .clickable { searchQuery = "" }
+                                            .size(16.dp)
+                                            .clickable { searchQuery = "" },
                                     )
                                 }
                             }
@@ -316,26 +303,67 @@ fun RecipeSelectionScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(vertical = 24.dp),
-                                contentAlignment = Alignment.TopCenter
+                                contentAlignment = Alignment.TopCenter,
                             ) {
                                 Text(
                                     text = "ماده‌ای با این نام یافت نشد.",
-                                    fontSize = 13.sp,
-                                    color = TextMuted,
-                                    textAlign = TextAlign.Center
+                                    style = SofrehText.Body.copy(color = SofrehColors.Muted),
+                                    textAlign = TextAlign.Center,
                                 )
                             }
                         } else {
-                            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            LazyColumn(
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                                contentPadding = PaddingValues(bottom = 90.dp),
+                            ) {
                                 items(filteredIngredients, key = { it.id }) { item ->
-                                    IngredientRow(item = item, onToggle = {
-                                        ingredients = ingredients.map {
-                                            if (it.id == item.id) it.copy(isSelected = !it.isSelected) else it
-                                        }
-                                    })
+                                    IngredientRow(
+                                        item = item,
+                                        onToggle = {
+                                            ingredients = ingredients.map {
+                                                if (it.id == item.id) it.copy(isSelected = !it.isSelected) else it
+                                            }
+                                        },
+                                    )
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            // Bottom CTA Button
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(SofrehColors.Canvas.copy(alpha = 0.95f))
+                    .padding(horizontal = 20.dp, vertical = 14.dp)
+                    .navigationBarsPadding(),
+            ) {
+                Surface(
+                    onClick = {
+                        val selectedList = ingredients.filter { it.isSelected }
+                        onSuggestClick(selectedMeal, servingsCount, selectedList)
+                    },
+                    enabled = selectedCount > 0,
+                    shape = RoundedCornerShape(16.dp),
+                    color = SofrehColors.Rose,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .shadow(8.dp, RoundedCornerShape(16.dp), spotColor = SofrehColors.Rose.copy(alpha = 0.55f)),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        Text(
+                            text = "پیشنهاد غذا با ${selectedCount.toFa()} ماده (${servingsCount.toFa()} نفر)",
+                            style = SofrehText.Button,
+                        )
                     }
                 }
             }
@@ -345,31 +373,48 @@ fun RecipeSelectionScreen(
 
 @Composable
 fun IngredientRow(item: PantryIngredient, onToggle: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onToggle() }
-            .padding(vertical = 6.dp, horizontal = 4.dp),
-        horizontalArrangement = Arrangement.Start,
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        onClick = onToggle,
+        shape = RoundedCornerShape(12.dp),
+        color = if (item.isSelected) SofrehColors.RoseSoft else Color.Transparent,
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .size(22.dp)
-                .clip(CircleShape)
-                .background(if (item.isSelected) PrimaryOrange else Color.Transparent)
-                .border(1.5.dp, if (item.isSelected) PrimaryOrange else Color(0xFFDDDCDD), CircleShape),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .padding(vertical = 8.dp, horizontal = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (item.isSelected) Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(14.dp))
+            Box(
+                modifier = Modifier
+                    .size(22.dp)
+                    .background(
+                        color = if (item.isSelected) SofrehColors.Rose else SofrehColors.Paper,
+                        shape = RoundedCornerShape(6.dp),
+                    )
+                    .border(
+                        border = if (item.isSelected) BorderStroke(0.dp, Color.Transparent) else BorderStroke(1.dp, SofrehColors.Hairline),
+                        shape = RoundedCornerShape(6.dp),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (item.isSelected) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = SofrehColors.Ink,
+                        modifier = Modifier.size(15.dp),
+                    )
+                }
+            }
+
+            Text(
+                text = item.name,
+                style = SofrehText.FieldInput.copy(
+                    fontWeight = if (item.isSelected) FontWeight.Bold else FontWeight.Medium,
+                    color = SofrehColors.Ink,
+                ),
+            )
         }
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = item.name,
-            fontSize = 14.sp,
-            color = if (item.isSelected) TextDark else TextMuted,
-            textAlign = TextAlign.Start,
-            modifier = Modifier.weight(1f)
-        )
     }
 }

@@ -10,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -18,6 +17,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.sofrehyar.presentation.auth.components.AuthTextField
 import com.example.sofrehyar.presentation.auth.components.GradientButton
+import com.example.sofrehyar.ui.theme.SofrehColors
 import com.example.sofrehyar.ui.theme.SofrehText
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,7 +41,7 @@ fun ForgotPasswordSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = Color.White,
+        containerColor = SofrehColors.Paper,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -61,13 +61,14 @@ fun ForgotPasswordSheet(
                         "اگر این ایمیل در سفره‌یار ثبت شده باشد، لینک بازیابی رمز عبور برایت ارسال می‌شود. صندوق ایمیل (و پوشه‌ی اسپم) را چک کن.",
                         style = SofrehText.Body,
                     )
-                    GradientButton("متوجه شدم", onClick = onDismiss)
+                    GradientButton("متوجه شدم", icon = null, onClick = onDismiss)
                 } else {
                     Text("ایمیلت را بنویس تا لینک بازیابی رمز عبور را برایت بفرستیم.", style = SofrehText.Body)
                     AuthTextField(
+                        label = "ایمیل",
                         value = email,
                         onValueChange = { email = it },
-                        placeholder = "ایمیل",
+                        placeholder = "negar@example.com",
                         leadingIcon = Icons.Outlined.Email,
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Done,
@@ -82,6 +83,7 @@ fun ForgotPasswordSheet(
                     )
                     GradientButton(
                         text = if (loading) "در حال ارسال…" else "ارسال لینک بازیابی",
+                        icon = null,
                         enabled = !loading,
                         onClick = ::submit,
                     )

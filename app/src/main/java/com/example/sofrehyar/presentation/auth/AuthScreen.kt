@@ -4,21 +4,28 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -26,7 +33,6 @@ import com.example.sofrehyar.presentation.auth.components.AuthTabs
 import com.example.sofrehyar.presentation.auth.components.BrandLogo
 import com.example.sofrehyar.ui.theme.SofrehColors
 import com.example.sofrehyar.ui.theme.SofrehText
-
 
 @Composable
 fun AuthScreen(
@@ -49,52 +55,134 @@ fun AuthScreen(
         Box(
             modifier
                 .fillMaxSize()
-                .background(Color.White)
-                .authBackground()
+                .background(SofrehColors.Canvas)
                 .systemBarsPadding()
-                .imePadding()
+                .imePadding(),
+            contentAlignment = Alignment.TopCenter,
         ) {
             Column(
                 Modifier
+                    .widthIn(max = 430.dp)
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                    .padding(horizontal = 20.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                BrandLogo()
-                Spacer(Modifier.height(16.dp))
-                AuthHeader(mode)
-                Spacer(Modifier.height(24.dp))
-                AuthTabs(selected = mode, onSelect = { mode = it })
-                Spacer(Modifier.height(20.dp))
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    if (mode == AuthMode.SignUp) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Surface(
+                                onClick = { mode = AuthMode.Login },
+                                shape = CircleShape,
+                                color = SofrehColors.Paper,
+                                border = BorderStroke(1.dp, SofrehColors.Hairline),
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .shadow(2.dp, CircleShape),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                                        contentDescription = "بازگشت به ورود",
+                                        tint = SofrehColors.Ink,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .background(SofrehColors.SageSoft, RoundedCornerShape(50))
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    text = "عضویت رایگان",
+                                    style = SofrehText.Caption.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = SofrehColors.Ink,
+                                    ),
+                                )
+                            }
+                        }
+                    } else {
+                        Spacer(Modifier.height(8.dp))
+                        BrandLogo()
+                        Spacer(Modifier.height(14.dp))
+                    }
 
-                AnimatedContent(
-                    targetState = mode,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
-                    label = "form",
-                ) { m ->
-                    when (m) {
-                        AuthMode.Login -> LoginForm(
-                            authError = authError,
-                            onClearAuthError = onClearAuthError,
-                            onLogin = onLogin,
-                            onForgotPassword = onForgotPassword,
-                            forgotPasswordState = forgotPasswordState,
-                            onForgotPasswordDismiss = onForgotPasswordDismiss,
-                            isLoading = isLoading,
-                        )
-                        AuthMode.SignUp -> SignUpForm(
-                            authError = authError,
-                            onClearAuthError = onClearAuthError,
-                            onSignUp = onSignUp,
-                            isLoading = isLoading,
-                        )
+                    AuthHeader(mode)
+                    Spacer(Modifier.height(20.dp))
+                    AuthTabs(selected = mode, onSelect = { mode = it })
+                    Spacer(Modifier.height(20.dp))
+
+                    AnimatedContent(
+                        targetState = mode,
+                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        label = "form",
+                    ) { m ->
+                        when (m) {
+                            AuthMode.Login -> LoginForm(
+                                authError = authError,
+                                onClearAuthError = onClearAuthError,
+                                onLogin = onLogin,
+                                onForgotPassword = onForgotPassword,
+                                forgotPasswordState = forgotPasswordState,
+                                onForgotPasswordDismiss = onForgotPasswordDismiss,
+                                isLoading = isLoading,
+                            )
+                            AuthMode.SignUp -> SignUpForm(
+                                authError = authError,
+                                onClearAuthError = onClearAuthError,
+                                onSignUp = onSignUp,
+                                isLoading = isLoading,
+                            )
+                        }
                     }
                 }
 
-                if (mode == AuthMode.SignUp) {
-                    Spacer(Modifier.height(32.dp))
-                    Text("با ادامه، شرایط استفاده را می‌پذیری.", style = SofrehText.Caption)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 24.dp, bottom = 12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.clickable {
+                            mode = if (mode == AuthMode.Login) AuthMode.SignUp else AuthMode.Login
+                        },
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = if (mode == AuthMode.Login) "هنوز حساب کاربری نداری؟ " else "قبلاً ثبت‌نام کردی؟ ",
+                            style = SofrehText.Caption.copy(color = SofrehColors.Muted),
+                        )
+                        Text(
+                            text = if (mode == AuthMode.Login) "ساخت حساب جدید" else "وارد شو",
+                            style = SofrehText.Link.copy(
+                                color = SofrehColors.Ink,
+                                fontWeight = FontWeight.Bold,
+                                textDecoration = TextDecoration.Underline,
+                            ),
+                        )
+                    }
+
+                    if (mode == AuthMode.SignUp) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "با ادامه، شرایط استفاده را می‌پذیری.",
+                            style = SofrehText.Caption.copy(color = SofrehColors.Muted),
+                        )
+                    }
                 }
             }
         }
@@ -110,37 +198,22 @@ private fun AuthHeader(mode: AuthMode) {
     ) { m ->
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                if (m == AuthMode.Login) "خوش آمدی!" else "ساخت حساب",
+                text = if (m == AuthMode.Login) "خوش برگشتی به سفره‌یار" else "حساب سفره‌یار بساز",
                 style = SofrehText.Title,
+                textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
             Text(
-                if (m == AuthMode.Login) "آشپزخانه‌ات منتظرته. وارد شو و ببین امشب چی بپزی."
-                else "با مواد خانه‌ات غذاهای خوشمزه پیشنهاد بگیر.",
+                text = if (m == AuthMode.Login)
+                    "وارد حسابت شو تا یخچال، برنامه‌ی غذایی و دستورهای ذخیره‌شده‌ت همیشه همرات باشه."
+                else
+                    "فقط چند ثانیه طول می‌کشه تا دستیار آشپزخانه‌ی شخصیت آماده بشه.",
                 textAlign = TextAlign.Center,
                 style = SofrehText.Body,
+                modifier = Modifier.widthIn(max = 300.dp),
             )
         }
     }
-}
-
-private fun Modifier.authBackground(): Modifier = drawBehind {
-    fun blob(color: Color, center: Offset, radius: Float) = drawCircle(
-        brush = Brush.radialGradient(
-
-            0.0f to color.copy(alpha = 0.85f),
-            0.5f to color.copy(alpha = 0.50f),
-            1.0f to Color.Transparent,
-            center = center,
-            radius = radius
-        ),
-        radius = radius,
-        center = center,
-    )
-
-    blob(SofrehColors.Mint, Offset(size.width, 0f), 550f)
-    blob(SofrehColors.Peach, Offset(0f, size.height * .22f), 480f)
-    blob(SofrehColors.Mint, Offset(size.width, size.height), 580f)
 }
 
 /* ───────── Previews ───────── */

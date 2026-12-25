@@ -18,20 +18,27 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.sofrehyar.core.datastore.TokenManager
 import com.example.sofrehyar.core.network.SessionManager
+import com.example.sofrehyar.core.notification.ExpiryNotificationHelper
 import com.example.sofrehyar.presentation.auth.AuthError
 import com.example.sofrehyar.presentation.auth.AuthScreen
 import com.example.sofrehyar.presentation.auth.AuthUiState
 import com.example.sofrehyar.presentation.auth.AuthViewModel
+import com.example.sofrehyar.presentation.auth.WelcomeScreen
 import com.example.sofrehyar.presentation.main.MainScreen
 import com.example.sofrehyar.presentation.navigation.Screen
 import com.example.sofrehyar.ui.recipe.PrimaryOrange
 import com.example.sofrehyar.ui.theme.SofrehyarTheme
 import kotlinx.coroutines.flow.firstOrNull
 
+// پرچم توسعه‌دهنده: اگر true باشد، برنامه مستقیماً بدون نیاز به لاگین روی صفحه انبار و اصلی باز می‌شود
+private const val DEV_BYPASS_LOGIN = false
+
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        ExpiryNotificationHelper.createNotificationChannel(this)
         setContent {
             SofrehyarTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -50,13 +57,13 @@ fun SofrehyarApp() {
 
     var startDestination by remember { mutableStateOf<String?>(null) }
 
-    // بررسی وجود توکن معتبر: اگر کاربر لاگین نکرده باشد صفحه ورود، و اگر توکن داشته باشد صفحه اصلی نمایش داده می‌شود
+    // بررسی توکن/پرچم توسعه: اگر DEV_BYPASS_LOGIN فعال باشد یا کاربر توکن داشته باشد مستقیم صفحه انبار باز می‌شود
     LaunchedEffect(Unit) {
         val token = tokenManager.tokenFlow.firstOrNull()
-        startDestination = if (!token.isNullOrBlank()) {
+        startDestination = if (DEV_BYPASS_LOGIN || !token.isNullOrBlank()) {
             Screen.Home.route
         } else {
-            Screen.Login.route
+            Screen.Welcome.route
         }
     }
 
@@ -77,7 +84,7 @@ fun SofrehyarApp() {
     if (startDestination == null) {
         Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             CircularProgressIndicator(color = PrimaryOrange)
         }
@@ -87,6 +94,17 @@ fun SofrehyarApp() {
             startDestination = startDestination!!,
             modifier = Modifier.fillMaxSize(),
         ) {
+            composable(Screen.Welcome.route) {
+                WelcomeScreen(
+                    onStart = {
+                        navController.navigate(Screen.Login.route)
+                    },
+                    onSkip = {
+                        navController.navigate(Screen.Login.route)
+                    },
+                )
+            }
+
             composable(Screen.Login.route) {
                 val authViewModel: AuthViewModel = viewModel()
                 val uiState by authViewModel.uiState.collectAsState()
@@ -95,6 +113,7 @@ fun SofrehyarApp() {
                 LaunchedEffect(uiState) {
                     if (uiState is AuthUiState.Success) {
                         navController.navigate(Screen.Home.route) {
+                            popUpTo(Screen.Welcome.route) { inclusive = true }
                             popUpTo(Screen.Login.route) { inclusive = true }
                         }
                         authViewModel.resetState()
@@ -112,7 +131,7 @@ fun SofrehyarApp() {
                     onClearAuthError = { authViewModel.resetState() },
                     isLoading = uiState is AuthUiState.Loading,
                     forgotPasswordState = forgotPasswordState,
-                    onForgotPasswordDismiss = { authViewModel.resetForgotPasswordState() }
+                    onForgotPasswordDismiss = { authViewModel.resetForgotPasswordState() },
                 )
             }
 

@@ -30,14 +30,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sofrehyar.core.util.toFa
-
-private val OvBackground = Color(0xFFF9F7F3)
-private val OvText = Color(0xFF1C1917)
-private val OvMuted = Color(0xFF78716C)
-private val OvBorder = Color(0xFFEFEAE3)
-private val OvOrange = Color(0xFFEA580C)
-private val OvGreen = Color(0xFF16A34A)
-private val OvChipBg = Color(0xFFF1EEE8)
+import com.example.sofrehyar.ui.theme.SofrehColors
+import com.example.sofrehyar.ui.theme.SofrehText
 
 private data class Nutrient(val label: String, val value: String, val highlight: Boolean = false)
 private data class IngredientLine(val name: String, val amount: String, val missing: Boolean = false)
@@ -45,45 +39,41 @@ private data class RecipeOverview(
     val subtitle: String,
     val nutrition: List<Nutrient>,
     val ingredients: List<IngredientLine>,
-    val steps: List<String>
+    val steps: List<String>,
 )
 
-/**
- * صفحه‌ی خلاصه‌ی دستور پخت (قبل از شروع آشپزی).
- * onStartCooking → صفحه‌ی «مراحل پخت پیوسته» (RecipeDetailScreen)
- */
 @Composable
 fun RecipeOverviewScreen(
     recipe: SuggestedRecipe,
     servings: Int,
     onBackClick: () -> Unit,
     onStartCooking: () -> Unit,
-    onViewShortages: () -> Unit = {}
+    onViewShortages: () -> Unit = {},
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         val overview = remember(recipe) { overviewFor(recipe) }
         var bookmarked by remember { mutableStateOf(false) }
 
         Scaffold(
-            containerColor = OvBackground,
+            containerColor = SofrehColors.Canvas,
             bottomBar = {
-                Surface(color = OvBackground) {
+                Surface(color = SofrehColors.Canvas) {
                     Button(
                         onClick = onStartCooking,
                         modifier = Modifier
                             .fillMaxWidth()
                             .navigationBarsPadding()
                             .padding(horizontal = 20.dp, vertical = 12.dp)
-                            .height(60.dp),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = OvOrange, contentColor = Color.White)
+                            .height(56.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = SofrehColors.Rose, contentColor = SofrehColors.Ink),
                     ) {
-                        Text("شروع آشپزی", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("شروع آشپزی", style = SofrehText.Button)
                         Spacer(Modifier.width(10.dp))
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = SofrehColors.Ink)
                     }
                 }
-            }
+            },
         ) { innerPadding ->
             Column(
                 modifier = Modifier
@@ -93,23 +83,23 @@ fun RecipeOverviewScreen(
                     .statusBarsPadding()
                     .padding(horizontal = 20.dp)
                     .padding(top = 12.dp, bottom = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // نوار بالا
+                // Top Bar
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text("دستور پخت", color = OvText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("دستور پخت", style = SofrehText.Title.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         CircleIconButton(onClick = onBackClick) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت", tint = OvText)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت", tint = SofrehColors.Ink)
                         }
                         CircleIconButton(onClick = { bookmarked = !bookmarked }) {
                             Icon(
                                 imageVector = if (bookmarked) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
                                 contentDescription = "ذخیره",
-                                tint = OvText
+                                tint = SofrehColors.Ink,
                             )
                         }
                     }
@@ -117,74 +107,70 @@ fun RecipeOverviewScreen(
 
                 Spacer(Modifier.height(24.dp))
 
-                // آیکون بزرگ
+                // Emoji Thumbnail
                 Surface(
-                    modifier = Modifier.size(116.dp),
-                    shape = RoundedCornerShape(34.dp),
-                    color = Color.White,
-                    shadowElevation = 2.dp
+                    modifier = Modifier.size(100.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    color = SofrehColors.Paper,
+                    shadowElevation = 2.dp,
                 ) {
-                    Box(Modifier.padding(8.dp)) {
+                    Box(Modifier.padding(6.dp)) {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .clip(RoundedCornerShape(28.dp))
-                                .background(Color(0xFFFDEBDD)),
-                            contentAlignment = Alignment.Center
+                                .clip(RoundedCornerShape(22.dp))
+                                .background(SofrehColors.RoseSoft),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            CenteredEmoji(recipe.emoji, 48.sp)
+                            CenteredEmoji(recipe.emoji, 42.sp)
                         }
                     }
                 }
 
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(18.dp))
 
                 Text(
                     text = recipe.title,
-                    color = OvText,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    style = SofrehText.Title.copy(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold),
                     textAlign = TextAlign.Center,
-                    lineHeight = 38.sp
+                    lineHeight = 34.sp,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(
                     text = overview.subtitle,
-                    color = OvMuted,
-                    fontSize = 14.sp,
+                    style = SofrehText.Body.copy(color = SofrehColors.Muted),
                     textAlign = TextAlign.Center,
-                    lineHeight = 22.sp
                 )
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(14.dp))
                 InfoChip(
                     minutes = recipe.preparationMinutes,
                     servings = if (recipe.servings > 0) recipe.servings else servings,
-                    difficulty = recipe.difficulty
+                    difficulty = recipe.difficulty,
                 )
 
                 Spacer(Modifier.height(12.dp))
                 PantryBadge(
                     missingCount = recipe.missingIngredients.size,
-                    onClick = if (recipe.missingIngredients.isNotEmpty()) onViewShortages else null
+                    onClick = if (recipe.missingIngredients.isNotEmpty()) onViewShortages else null,
                 )
 
                 if (overview.nutrition.isNotEmpty()) {
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(20.dp))
                     NutritionCard(overview.nutrition)
                 }
 
                 if (overview.ingredients.isNotEmpty()) {
-                    Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(24.dp))
                     SectionHeader("مواد لازم", "${overview.ingredients.size.toFa()} قلم")
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(10.dp))
                     IngredientsCard(overview.ingredients)
                 }
 
                 if (overview.steps.isNotEmpty()) {
-                    Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(24.dp))
                     SectionHeader("مراحل پخت", "${overview.steps.size.toFa()} مرحله")
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(10.dp))
                     StepsCard(overview.steps)
                 }
             }
@@ -195,10 +181,11 @@ fun RecipeOverviewScreen(
 @Composable
 private fun CircleIconButton(onClick: () -> Unit, content: @Composable () -> Unit) {
     Surface(
-        modifier = Modifier.size(48.dp),
+        modifier = Modifier.size(44.dp),
         shape = CircleShape,
-        color = Color.White,
-        shadowElevation = 2.dp
+        color = SofrehColors.Paper,
+        border = BorderStroke(1.dp, SofrehColors.Hairline),
+        shadowElevation = 2.dp,
     ) {
         IconButton(onClick = onClick) { content() }
     }
@@ -208,57 +195,54 @@ private fun CircleIconButton(onClick: () -> Unit, content: @Composable () -> Uni
 private fun InfoChip(minutes: Int, servings: Int, difficulty: String) {
     Surface(
         shape = RoundedCornerShape(50),
-        color = Color.White,
-        border = BorderStroke(1.dp, OvBorder)
+        color = SofrehColors.Paper,
+        border = BorderStroke(1.dp, SofrehColors.Hairline),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(Icons.Outlined.Timer, contentDescription = null, tint = OvOrange, modifier = Modifier.size(18.dp))
-            Text("${minutes.toFa()} دقیقه", color = OvText, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+            Icon(Icons.Outlined.Timer, contentDescription = null, tint = SofrehColors.Rose, modifier = Modifier.size(16.dp))
+            Text("${minutes.toFa()} دقیقه", style = SofrehText.Caption.copy(fontWeight = FontWeight.Medium, color = SofrehColors.Ink))
             Dot()
-            Text("${servings.toFa()} نفر", color = OvText, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+            Text("${servings.toFa()} نفر", style = SofrehText.Caption.copy(fontWeight = FontWeight.Medium, color = SofrehColors.Ink))
             Dot()
-            Text(difficulty, color = OvText, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+            Text(difficulty, style = SofrehText.Caption.copy(fontWeight = FontWeight.Medium, color = SofrehColors.Ink))
         }
     }
 }
 
 @Composable
 private fun Dot() {
-    Box(Modifier.size(4.dp).clip(CircleShape).background(Color(0xFFD6D3D1)))
+    Box(Modifier.size(4.dp).clip(CircleShape).background(SofrehColors.Hairline))
 }
 
 @Composable
 private fun PantryBadge(missingCount: Int, onClick: (() -> Unit)? = null) {
     val allIn = missingCount == 0
-    val bg = if (allIn) Color(0xFFE6F6EC) else Color(0xFFFFF0E6)
-    val fg = if (allIn) OvGreen else Color(0xFFB65B23)
+    val bg = if (allIn) SofrehColors.SageSoft else SofrehColors.RoseSoft
+    val fg = if (allIn) Color(0xFF1E7E4A) else SofrehColors.Ink
     Surface(
         shape = RoundedCornerShape(50),
         color = bg,
-        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+        border = BorderStroke(1.dp, SofrehColors.Hairline),
+        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
                 text = if (allIn) "همه‌ی مواد رو در انبارت داری" else "${missingCount.toFa()} ماده رو باید بخری",
-                color = fg,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false
+                style = SofrehText.Caption.copy(fontWeight = FontWeight.Bold, color = fg),
             )
             Icon(
                 imageVector = if (allIn) Icons.Filled.Check else Icons.Outlined.ShoppingCart,
                 contentDescription = null,
                 tint = fg,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp),
             )
         }
     }
@@ -268,61 +252,55 @@ private fun PantryBadge(missingCount: Int, onClick: (() -> Unit)? = null) {
 private fun NutritionCard(items: List<Nutrient>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, OvBorder),
-        shadowElevation = 1.dp
+        shape = RoundedCornerShape(20.dp),
+        color = SofrehColors.Paper,
+        border = BorderStroke(1.dp, SofrehColors.Hairline),
+        shadowElevation = 2.dp,
     ) {
-        Column(Modifier.padding(20.dp)) {
+        Column(Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.LocalFireDepartment, contentDescription = null, tint = OvOrange, modifier = Modifier.size(22.dp))
+                Icon(Icons.Outlined.LocalFireDepartment, contentDescription = null, tint = SofrehColors.Rose, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("ارزش غذایی و ماکروها", color = OvText, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("هر پرس", color = OvMuted, fontSize = 12.sp)
+                Text("ارزش غذایی و ماکروها", style = SofrehText.Title.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
+                Text("هر پرس", style = SofrehText.Caption)
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
             Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = Color(0xFFF8F6F2),
-                border = BorderStroke(1.dp, OvBorder)
+                shape = RoundedCornerShape(14.dp),
+                color = SofrehColors.Canvas,
+                border = BorderStroke(1.dp, SofrehColors.Hairline),
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(IntrinsicSize.Min)
-                        .padding(vertical = 14.dp)
+                        .padding(vertical = 12.dp),
                 ) {
                     items.forEachIndexed { index, n ->
                         if (index > 0) {
-                            Box(Modifier.width(1.dp).fillMaxHeight().background(OvBorder))
+                            Box(Modifier.width(1.dp).fillMaxHeight().background(SofrehColors.Hairline))
                         }
                         Column(
                             modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text(
                                 n.value,
-                                color = if (n.highlight) OvGreen else OvText,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold
+                                style = SofrehText.Title.copy(
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (n.highlight) Color(0xFF1E7E4A) else SofrehColors.Ink,
+                                ),
                             )
-                            Spacer(Modifier.height(4.dp))
-                            Text(n.label, color = OvMuted, fontSize = 11.sp, textAlign = TextAlign.Center, lineHeight = 16.sp)
+                            Spacer(Modifier.height(2.dp))
+                            Text(n.label, style = SofrehText.Caption.copy(fontSize = 10.sp), textAlign = TextAlign.Center)
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = "به‌ازای هر نفر • مقادیر تقریبی هستند",
-                color = OvMuted,
-                fontSize = 12.sp,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
-            )
         }
     }
 }
@@ -331,17 +309,14 @@ private fun NutritionCard(items: List<Nutrient>) {
 private fun SectionHeader(title: String, badge: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, color = OvText, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        Surface(shape = RoundedCornerShape(50), color = OvChipBg) {
+        Text(title, style = SofrehText.Title.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
+        Surface(shape = RoundedCornerShape(50), color = SofrehColors.Paper, border = BorderStroke(1.dp, SofrehColors.Hairline)) {
             Text(
                 badge,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                color = OvMuted,
-                fontSize = 12.sp,
-                maxLines = 1,
-                softWrap = false
+                style = SofrehText.Caption.copy(fontSize = 11.sp, color = SofrehColors.Muted),
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             )
         }
     }
@@ -351,40 +326,35 @@ private fun SectionHeader(title: String, badge: String) {
 private fun IngredientsCard(items: List<IngredientLine>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, OvBorder),
-        shadowElevation = 1.dp
+        shape = RoundedCornerShape(20.dp),
+        color = SofrehColors.Paper,
+        border = BorderStroke(1.dp, SofrehColors.Hairline),
+        shadowElevation = 2.dp,
     ) {
         Column {
             items.forEachIndexed { index, item ->
-                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFF3F0EA)))
+                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(SofrehColors.Hairline))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Box(
-                        Modifier.size(10.dp).clip(CircleShape)
-                            .background(if (item.missing) OvOrange else OvGreen)
+                        Modifier.size(8.dp).clip(CircleShape)
+                            .background(if (item.missing) SofrehColors.Rose else Color(0xFF1E7E4A)),
                     )
                     Text(
                         item.name,
+                        style = SofrehText.FieldInput.copy(fontWeight = FontWeight.Medium),
                         modifier = Modifier.weight(1f),
-                        color = OvText,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium
                     )
-                    Surface(shape = RoundedCornerShape(12.dp), color = OvChipBg) {
+                    Surface(shape = RoundedCornerShape(50), color = SofrehColors.Canvas) {
                         Text(
                             item.amount,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            color = OvMuted,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                            softWrap = false
+                            style = SofrehText.Caption.copy(fontSize = 11.sp, color = SofrehColors.Muted),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                     }
                 }
@@ -397,36 +367,34 @@ private fun IngredientsCard(items: List<IngredientLine>) {
 private fun StepsCard(steps: List<String>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, OvBorder),
-        shadowElevation = 1.dp
+        shape = RoundedCornerShape(20.dp),
+        color = SofrehColors.Paper,
+        border = BorderStroke(1.dp, SofrehColors.Hairline),
+        shadowElevation = 2.dp,
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             steps.forEachIndexed { index, text ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.Top
+                    verticalAlignment = Alignment.Top,
                 ) {
                     Surface(
-                        modifier = Modifier.size(34.dp),
+                        modifier = Modifier.size(28.dp),
                         shape = CircleShape,
-                        color = Color(0xFFFFE9DD)
+                        color = SofrehColors.RoseSoft,
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text((index + 1).toFa(), color = OvOrange, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text((index + 1).toFa(), style = SofrehText.Caption.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SofrehColors.Ink))
                         }
                     }
                     Text(
                         text,
+                        style = SofrehText.Body.copy(fontSize = 14.sp, lineHeight = 24.sp),
                         modifier = Modifier.weight(1f),
-                        color = OvText,
-                        fontSize = 15.sp,
-                        lineHeight = 26.sp
                     )
                 }
             }
@@ -438,10 +406,10 @@ private fun overviewFor(recipe: SuggestedRecipe): RecipeOverview {
     val nutritionItems = recipe.nutrition?.let { n ->
         listOf(
             Nutrient("کالری", n.calories.toFa()),
-            Nutrient("پروتئین (g)", n.proteinG.toFa(), highlight = true),
-            Nutrient("چربی (g)", n.fatG.toFa()),
-            Nutrient("کربوهیدرات (g)", n.carbsG.toFa()),
-            Nutrient("فیبر (g)", n.fiberG.toFa())
+            Nutrient("پروتئین", n.proteinG.toFa(), highlight = true),
+            Nutrient("چربی", n.fatG.toFa()),
+            Nutrient("کربوهیدرات", n.carbsG.toFa()),
+            Nutrient("فیبر", n.fiberG.toFa()),
         )
     } ?: emptyList()
 
@@ -450,7 +418,7 @@ private fun overviewFor(recipe: SuggestedRecipe): RecipeOverview {
             IngredientLine(
                 name = ing.name,
                 amount = ing.amount,
-                missing = !ing.inPantry
+                missing = !ing.inPantry,
             )
         }
     } else {
@@ -462,7 +430,7 @@ private fun overviewFor(recipe: SuggestedRecipe): RecipeOverview {
         listOf(
             "مواد لازم را آماده و خرد کنید.",
             "مواد را به ترتیب در قابلمه یا تابه بپزید.",
-            "غذا را در ظرف مناسب بکشید و گرم سرو کنید."
+            "غذا را در ظرف مناسب بکشید و گرم سرو کنید.",
         )
     }
 
@@ -470,6 +438,6 @@ private fun overviewFor(recipe: SuggestedRecipe): RecipeOverview {
         subtitle = recipe.description,
         nutrition = nutritionItems,
         ingredients = ingredientLines,
-        steps = steps
+        steps = steps,
     )
 }

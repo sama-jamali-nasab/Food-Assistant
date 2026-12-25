@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    // حالت متصل به بک‌اند واقعی (در صورت نیاز به تست آفلاین، isMockMode را true کنید)
+    // حالت آنلاین (اتصال به سرور واقعی)
     var isMockMode: Boolean = false
 
     private const val DEFAULT_EMULATOR_URL = "http://10.0.2.2:8001/"

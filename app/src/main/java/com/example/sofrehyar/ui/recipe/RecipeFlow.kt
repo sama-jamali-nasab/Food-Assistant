@@ -216,6 +216,14 @@ fun RecipeFlow(
                 onBackClick = {
                     currentStep = RecipeFlowStep.Overview(step.recipe, step.mealType, step.servings)
                 },
+                onShareClick = {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, step.recipe.title)
+                        putExtra(Intent.EXTRA_TEXT, "دستور پخت «${step.recipe.title}» در سفره‌یار:\n${step.recipe.description}")
+                    }
+                    context.startActivity(Intent.createChooser(shareIntent, "اشتراک‌گذاری دستور پخت"))
+                },
                 onDownloadPdf = {
                     val recipeId = step.recipe.serverId
                     if (recipeId == null) {

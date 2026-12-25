@@ -2,48 +2,33 @@ package com.example.sofrehyar.ui.pantry
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sofrehyar.core.util.JalaliDateUtils
 import com.example.sofrehyar.core.util.toFaDigits
+import com.example.sofrehyar.ui.theme.SofrehColors
+import com.example.sofrehyar.ui.theme.SofrehText
 import java.util.Calendar
-
-// پالت رنگی منطبق با طرح
-private val BgCream = Color(0xFFFBF8F2)
-private val PrimaryOrange = Color(0xFFE8590C)
-private val DarkPreviewBg = Color(0xFF221C18)
-private val DashedBorderColor = Color(0xFFC7A280)
-private val TextDark = Color(0xFF1E1E1E)
-private val TextGray = Color(0xFF757575)
 
 @Composable
 fun ExpiryConfirmScreen(
@@ -53,7 +38,7 @@ fun ExpiryConfirmScreen(
     onBackClick: () -> Unit,
     onConfirm: (jalali: String, gregorian: String) -> Unit,
     onRescan: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var jalaliDate by remember(initialJalali) { mutableStateOf(initialJalali) }
     var gregorianDate by remember(initialGregorian) { mutableStateOf(initialGregorian) }
@@ -84,289 +69,219 @@ fun ExpiryConfirmScreen(
         }
     }
 
-    // اجبار به جهت راست‌به‌چپ (RTL) برای فارسی
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Scaffold(
-            containerColor = BgCream,
-            modifier = modifier.fillMaxSize()
-        ) { paddingValues ->
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(SofrehColors.Canvas)
+                .systemBarsPadding()
+                .imePadding(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
             Column(
                 modifier = Modifier
+                    .widthIn(max = 430.dp)
                     .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(horizontal = 24.dp)
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
+                // Header
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Surface(
+                        onClick = onBackClick,
+                        shape = CircleShape,
+                        color = SofrehColors.Paper,
+                        border = BorderStroke(1.dp, SofrehColors.Hairline),
+                        modifier = Modifier
+                            .size(36.dp)
+                            .shadow(2.dp, CircleShape),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                                contentDescription = "بازگشت به دوربین",
+                                tint = SofrehColors.Ink,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
 
-                // هدر صفحه شامل دکمه بازگشت و عنوان
-                HeaderSection(onBackClick = onBackClick)
+                    Text(
+                        text = "تایید تاریخ انقضا",
+                        style = SofrehText.Title.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = SofrehColors.Ink),
+                    )
 
-                Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.size(36.dp))
+                }
 
-                // کادر پیش‌نمایش لیبل اسکن‌شده
-                LabelPreviewCard(previewBitmap = previewBitmap)
+                // Main Content
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    // Detected Status Card
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = SofrehColors.SageSoft,
+                        border = BorderStroke(1.dp, SofrehColors.Hairline),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .background(SofrehColors.Paper, CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.CheckCircle,
+                                    contentDescription = null,
+                                    tint = SofrehColors.Ink,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = "تاریخ با موفقیت خوانده شد",
+                                    style = SofrehText.Title.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = SofrehColors.Ink),
+                                )
+                                Text(
+                                    text = "اگر نیاز به اصلاح دارد، هر دو تاریخ را به‌صورت دستی ویرایش کن.",
+                                    style = SofrehText.Body.copy(fontSize = 12.sp, color = SofrehColors.Ink),
+                                )
+                            }
+                        }
+                    }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                    // Editable Jalali & Gregorian Dates Card
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .shadow(8.dp, RoundedCornerShape(20.dp), spotColor = Color(0x143E2E28)),
+                        shape = RoundedCornerShape(20.dp),
+                        color = SofrehColors.Paper,
+                        border = BorderStroke(1.dp, SofrehColors.Hairline),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            // Jalali Date Field
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(text = "تاریخ انقضا (شمسی)", style = SofrehText.FieldLabel)
+                                OutlinedTextField(
+                                    value = jalaliDate,
+                                    onValueChange = { updateJalali(it) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    textStyle = SofrehText.FieldInput.copy(fontWeight = FontWeight.Bold),
+                                    leadingIcon = {
+                                        Icon(Icons.Outlined.Event, contentDescription = null, tint = SofrehColors.Muted)
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = SofrehColors.Rose,
+                                        unfocusedBorderColor = SofrehColors.Hairline,
+                                        focusedContainerColor = SofrehColors.Canvas,
+                                        unfocusedContainerColor = SofrehColors.Canvas,
+                                    ),
+                                )
+                            }
 
-                // کادر خط‌چین شامل فیلدهای تاریخ
-                DateInputDashedContainer(
-                    jalaliDate = jalaliDate,
-                    onJalaliChange = { updateJalali(it) },
-                    gregorianDate = gregorianDate,
-                    onGregorianChange = { updateGregorian(it) }
-                )
+                            // Gregorian Date Field
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(text = "تاریخ انقضا (میلادی)", style = SofrehText.FieldLabel)
+                                OutlinedTextField(
+                                    value = gregorianDate,
+                                    onValueChange = { updateGregorian(it) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    textStyle = SofrehText.FieldInput.copy(fontWeight = FontWeight.Medium),
+                                    leadingIcon = {
+                                        Icon(Icons.Outlined.CalendarToday, contentDescription = null, tint = SofrehColors.Muted)
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = SofrehColors.Rose,
+                                        unfocusedBorderColor = SofrehColors.Hairline,
+                                        focusedContainerColor = SofrehColors.Canvas,
+                                        unfocusedContainerColor = SofrehColors.Canvas,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
 
-                Spacer(modifier = Modifier.weight(1f))
-                Spacer(modifier = Modifier.height(32.dp))
+                // Actions Footer
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp, bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Surface(
+                        onClick = { onConfirm(jalaliDate, gregorianDate) },
+                        shape = RoundedCornerShape(16.dp),
+                        color = SofrehColors.Rose,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .shadow(8.dp, RoundedCornerShape(16.dp), spotColor = SofrehColors.Rose.copy(alpha = 0.55f)),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.CheckCircle,
+                                contentDescription = null,
+                                tint = SofrehColors.Ink,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "تایید و ثبت تاریخ",
+                                style = SofrehText.Button,
+                            )
+                        }
+                    }
 
-                // دکمه‌های تأیید و اسکن مجدد
-                ActionButtons(
-                    onConfirm = { onConfirm(jalaliDate, gregorianDate) },
-                    onRescan = onRescan
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
+                    Surface(
+                        onClick = onRescan,
+                        shape = RoundedCornerShape(16.dp),
+                        color = SofrehColors.Paper,
+                        border = BorderStroke(1.dp, SofrehColors.Hairline),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 12.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "اسکن مجدد برچسب",
+                                style = SofrehText.Button.copy(color = SofrehColors.Ink, fontSize = 13.sp),
+                            )
+                        }
+                    }
+                }
             }
         }
     }
-}
-
-@Composable
-private fun HeaderSection(onBackClick: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        // دکمه بازگشت در سمت چپ (با توجه به تصویر)
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(Color.White)
-                .clickable { onBackClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBackIos,
-                contentDescription = "بازگشت",
-                tint = TextDark,
-                modifier = Modifier
-                    .size(16.dp)
-                    .offset(x = (-2).dp)
-            )
-        }
-
-        // عنوان در سمت راست
-        Column(
-            modifier = Modifier.align(Alignment.CenterEnd),
-            horizontalAlignment = Alignment.End
-        ) {
-            Text(
-                text = "تأیید تاریخ",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextDark
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = "شناسایی شد",
-                fontSize = 13.sp,
-                color = TextGray
-            )
-        }
-    }
-}
-
-@Composable
-private fun LabelPreviewCard(previewBitmap: Bitmap?) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(180.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(DarkPreviewBg),
-        contentAlignment = Alignment.Center
-    ) {
-        if (previewBitmap != null) {
-            Image(
-                bitmap = previewBitmap.asImageBitmap(),
-                contentDescription = "تصویر لیبل",
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
-        } else {
-            Text(
-                text = "پیش‌نمایش لیبل",
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium
-            )
-        }
-    }
-}
-
-@Composable
-private fun DateInputDashedContainer(
-    jalaliDate: String,
-    onJalaliChange: (String) -> Unit,
-    gregorianDate: String,
-    onGregorianChange: (String) -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .dashedBorder(
-                color = DashedBorderColor.copy(alpha = 0.8f),
-                strokeWidth = 1.5.dp,
-                dashLength = 6.dp,
-                gapLength = 4.dp,
-                cornerRadius = 24.dp
-            )
-            .padding(horizontal = 16.dp, vertical = 20.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.End
-        ) {
-            // فیلد تاریخ شمسی
-            Text(
-                text = "تاریخ انقضا (شمسی)",
-                fontSize = 13.sp,
-                color = TextGray,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            InputField(
-                value = jalaliDate,
-                onValueChange = onJalaliChange
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // فیلد تاریخ میلادی
-            Text(
-                text = "تاریخ انقضا (میلادی)",
-                fontSize = 13.sp,
-                color = TextGray,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            InputField(
-                value = gregorianDate,
-                onValueChange = onGregorianChange
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = "اگر درست نیست، هر کدام را دستی اصلاح کن.",
-                fontSize = 12.sp,
-                color = TextGray,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-    }
-}
-
-@Composable
-private fun InputField(
-    value: String,
-    onValueChange: (String) -> Unit
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
-            focusedBorderColor = Color.LightGray.copy(alpha = 0.5f),
-            unfocusedBorderColor = Color.LightGray.copy(alpha = 0.4f),
-            focusedTextColor = TextDark,
-            unfocusedTextColor = TextDark
-        ),
-        textStyle = LocalTextStyle.current.copy(
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center
-        ),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-        singleLine = true
-    )
-}
-
-@Composable
-private fun ActionButtons(
-    onConfirm: () -> Unit,
-    onRescan: () -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        // دکمه تأیید و ذخیره
-        Button(
-            onClick = onConfirm,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            shape = RoundedCornerShape(27.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryOrange,
-                contentColor = Color.White
-            ),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
-        ) {
-            Text(
-                text = "تأیید و ذخیره",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        // دکمه اسکن دوباره
-        OutlinedButton(
-            onClick = onRescan,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            shape = RoundedCornerShape(27.dp),
-            border = BorderStroke(1.2.dp, PrimaryOrange),
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = PrimaryOrange
-            )
-        ) {
-            Text(
-                text = "اسکن دوباره",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
-}
-
-// اکستنشن برای رسم بوردر خط‌چین دور کانتینر
-private fun Modifier.dashedBorder(
-    color: Color,
-    strokeWidth: Dp,
-    dashLength: Dp,
-    gapLength: Dp,
-    cornerRadius: Dp
-) = drawBehind {
-    val stroke = Stroke(
-        width = strokeWidth.toPx(),
-        pathEffect = PathEffect.dashPathEffect(
-            floatArrayOf(dashLength.toPx(), gapLength.toPx()), 0f
-        )
-    )
-    drawRoundRect(
-        color = color,
-        style = stroke,
-        cornerRadius = CornerRadius(cornerRadius.toPx())
-    )
 }

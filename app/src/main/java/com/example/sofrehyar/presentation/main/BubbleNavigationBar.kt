@@ -14,8 +14,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.RamenDining
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ShoppingBasket
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,16 +39,22 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.sofrehyar.ui.theme.SofrehColors
 
-private val Green = Color(0xFFF05D0E)
-private val Gray = Color(0xFF616161)
+private val ActiveColor = SofrehColors.Rose
+private val MutedColor = SofrehColors.Muted
 
-sealed class NavItem(val route: String, val title: String, val icon: ImageVector) {
-    object Home : NavItem("home", "خانه", Icons.Filled.Home)
-    object Pantry : NavItem("pantry", "انبار من", Icons.Filled.Inventory2)
-    object Recipe : NavItem("recipe", "پیشنهاد پخت", Icons.Filled.RamenDining)
-    object ShoppingList : NavItem("shopping_list", "لیست خرید", Icons.Filled.ShoppingCart)
-    object Ai : NavItem("ai", "دستیار AI", Icons.Filled.AutoAwesome)
+sealed class NavItem(
+    val route: String,
+    val title: String,
+    val outlineIcon: ImageVector,
+    val filledIcon: ImageVector,
+) {
+    object Home : NavItem("home", "خانه", Icons.Outlined.Home, Icons.Filled.Home)
+    object Pantry : NavItem("pantry", "انبار من", Icons.Outlined.Inventory2, Icons.Filled.Inventory2)
+    object Recipe : NavItem("recipe", "پیشنهاد پخت", Icons.Outlined.AutoAwesome, Icons.Filled.AutoAwesome)
+    object ShoppingList : NavItem("shopping_list", "لیست خرید", Icons.Outlined.ShoppingBasket, Icons.Filled.ShoppingBasket)
+    object Profile : NavItem("profile", "پروفایل", Icons.Outlined.Person, Icons.Filled.Person)
 }
 
 val navItems = listOf(
@@ -51,7 +62,7 @@ val navItems = listOf(
     NavItem.Pantry,
     NavItem.Recipe,
     NavItem.ShoppingList,
-    NavItem.Ai
+    NavItem.Profile,
 )
 
 @Composable
@@ -62,17 +73,17 @@ fun BubbleNavigationBar(navController: NavHostController) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .wrapContentHeight()
+            .wrapContentHeight(),
     ) {
         // ۱. نوار سفید پس‌زمینه با سایه و گوشه‌های گرد که تا پایین‌ترین نقطه صفحه (پشت نوار سیستم) ادامه می‌یابد
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
-                .shadow(elevation = 16.dp, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .background(Color.White, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                .shadow(elevation = 16.dp, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), spotColor = Color(0x293E2E28))
+                .background(SofrehColors.Paper, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .height(68.dp)
+                .height(68.dp),
         )
 
         // ۲. ردیف آیتم‌های نویگیشن‌بار بالاتر از نوار سیستم‌عامل با ارتفاع ثابت ۶۸ دی‌پی
@@ -83,12 +94,12 @@ fun BubbleNavigationBar(navController: NavHostController) {
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .height(68.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly
+            horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             navItems.forEach { item ->
                 Box(
                     modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     BubbleNavItem(
                         item = item,
@@ -103,7 +114,7 @@ fun BubbleNavigationBar(navController: NavHostController) {
                                     restoreState = true
                                 }
                             }
-                        }
+                        },
                     )
                 }
             }
@@ -112,17 +123,27 @@ fun BubbleNavigationBar(navController: NavHostController) {
 }
 
 @Composable
-private fun BubbleNavItem(item: NavItem, selected: Boolean, onClick: () -> Unit) {
+private fun BubbleNavItem(
+    item: NavItem,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
     val progress by animateFloatAsState(
         targetValue = if (selected) 1f else 0f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
+            stiffness = Spring.StiffnessLow,
         ),
-        label = "bubblePop"
+        label = "bubblePop",
     )
-    val iconColor by animateColorAsState(if (selected) Color.White else Gray, label = "bubbleIconColor")
-    val textColor by animateColorAsState(if (selected) Green else Gray, label = "bubbleTextColor")
+    val iconColor by animateColorAsState(
+        targetValue = if (selected) Color.White else MutedColor,
+        label = "bubbleIconColor",
+    )
+    val textColor by animateColorAsState(
+        targetValue = if (selected) ActiveColor else MutedColor,
+        label = "bubbleTextColor",
+    )
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -132,28 +153,28 @@ private fun BubbleNavItem(item: NavItem, selected: Boolean, onClick: () -> Unit)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = onClick
+                onClick = onClick,
             )
-            .padding(vertical = 2.dp)
+            .padding(vertical = 2.dp),
     ) {
         Box(
             modifier = Modifier
                 .size(36.dp)
                 .offset(y = (-12).dp * progress),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Box(
                 modifier = Modifier
                     .requiredSize(46.dp)
                     .scale(progress.coerceAtLeast(0f))
-                    .shadow(elevation = 6.dp * progress.coerceIn(0f, 1f), shape = CircleShape)
-                    .background(Green, shape = CircleShape)
+                    .shadow(elevation = 6.dp * progress.coerceIn(0f, 1f), shape = CircleShape, spotColor = Color(0x33D98291))
+                    .background(ActiveColor, shape = CircleShape),
             )
             Icon(
-                imageVector = item.icon,
+                imageVector = if (selected) item.filledIcon else item.outlineIcon,
                 contentDescription = item.title,
                 tint = iconColor,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(22.dp),
             )
         }
 
@@ -166,7 +187,7 @@ private fun BubbleNavItem(item: NavItem, selected: Boolean, onClick: () -> Unit)
             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold,
             maxLines = 1,
             softWrap = false,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

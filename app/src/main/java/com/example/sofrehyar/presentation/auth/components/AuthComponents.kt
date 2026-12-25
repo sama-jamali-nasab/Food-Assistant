@@ -2,20 +2,22 @@ package com.example.sofrehyar.presentation.auth.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.Login
+import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,7 +30,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.sofrehyar.presentation.auth.AuthError
 import com.example.sofrehyar.presentation.auth.AuthMode
-import com.example.sofrehyar.ui.theme.BrandGradient
 import com.example.sofrehyar.ui.theme.SofrehColors
 import com.example.sofrehyar.ui.theme.SofrehText
 
@@ -37,10 +38,16 @@ fun BrandLogo(modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(64.dp)
-            .background(BrandGradient, RoundedCornerShape(20.dp)),
+            .background(SofrehColors.RoseSoft, RoundedCornerShape(16.dp))
+            .border(1.dp, SofrehColors.Hairline, RoundedCornerShape(16.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Rounded.Eco, contentDescription = "سفره‌یار", tint = Color.White, modifier = Modifier.size(30.dp))
+        Icon(
+            imageVector = Icons.Outlined.Restaurant,
+            contentDescription = "سفره‌یار",
+            tint = SofrehColors.Ink,
+            modifier = Modifier.size(32.dp),
+        )
     }
 }
 
@@ -49,9 +56,9 @@ fun AuthTabs(selected: AuthMode, onSelect: (AuthMode) -> Unit, modifier: Modifie
     Row(
         modifier
             .fillMaxWidth()
-            .background(SofrehColors.Mint, RoundedCornerShape(20.dp))
-            .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .background(SofrehColors.SageSoft, RoundedCornerShape(16.dp))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         TabItem("ورود", selected == AuthMode.Login, Modifier.weight(1f)) { onSelect(AuthMode.Login) }
         TabItem("ثبت‌نام", selected == AuthMode.SignUp, Modifier.weight(1f)) { onSelect(AuthMode.SignUp) }
@@ -60,11 +67,11 @@ fun AuthTabs(selected: AuthMode, onSelect: (AuthMode) -> Unit, modifier: Modifie
 
 @Composable
 private fun TabItem(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val tabBg by animateColorAsState(if (selected) Color.White else Color.Transparent, label = "tabBg")
+    val tabBg by animateColorAsState(if (selected) SofrehColors.Paper else Color.Transparent, label = "tabBg")
     Box(
         modifier
-            .height(48.dp)
-            .background(tabBg, RoundedCornerShape(16.dp))
+            .height(42.dp)
+            .background(tabBg, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -72,7 +79,7 @@ private fun TabItem(label: String, selected: Boolean, modifier: Modifier, onClic
             label,
             style = SofrehText.Tab.copy(
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) SofrehColors.GreenText else SofrehColors.TextMuted,
+                color = if (selected) SofrehColors.Ink else SofrehColors.Muted,
             ),
         )
     }
@@ -85,6 +92,7 @@ fun AuthTextField(
     placeholder: String,
     leadingIcon: ImageVector,
     modifier: Modifier = Modifier,
+    label: String? = null,
     isPassword: Boolean = false,
     passwordVisible: Boolean = false,
     onToggleVisibility: (() -> Unit)? = null,
@@ -99,84 +107,109 @@ fun AuthTextField(
     var wasFocused by remember { mutableStateOf(false) }
     val supporting = errorText ?: hint
 
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .onFocusChanged { focus ->
-                if (wasFocused && !focus.isFocused) onBlur()
-                wasFocused = focus.isFocused
-            },
-        singleLine = true,
-        isError = isError,
-        shape = RoundedCornerShape(18.dp),
-        textStyle = SofrehText.FieldInput,
-        placeholder = { Text(placeholder, style = SofrehText.FieldPlaceholder) },
-        leadingIcon = { Icon(leadingIcon, null) },
-        trailingIcon = if (isPassword) {
-            {
-                IconButton(onClick = { onToggleVisibility?.invoke() }) {
-                    Icon(
-                        if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                        contentDescription = if (passwordVisible) "پنهان کردن رمز" else "نمایش رمز",
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (label != null) {
+            Text(
+                text = label,
+                style = SofrehText.FieldLabel,
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+        }
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .onFocusChanged { focus ->
+                    if (wasFocused && !focus.isFocused) onBlur()
+                    wasFocused = focus.isFocused
+                },
+            singleLine = true,
+            isError = isError,
+            shape = RoundedCornerShape(12.dp),
+            textStyle = SofrehText.FieldInput,
+            placeholder = { Text(placeholder, style = SofrehText.FieldPlaceholder) },
+            leadingIcon = { Icon(leadingIcon, contentDescription = null) },
+            trailingIcon = if (isPassword) {
+                {
+                    IconButton(onClick = { onToggleVisibility?.invoke() }) {
+                        Icon(
+                            if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                            contentDescription = if (passwordVisible) "پنهان کردن رمز" else "نمایش رمز",
+                        )
+                    }
+                }
+            } else null,
+            supportingText = supporting?.let { text ->
+                {
+                    Text(
+                        text,
+                        style = SofrehText.Caption.copy(
+                            color = if (errorText != null) SofrehColors.Coral else SofrehColors.Muted,
+                        ),
                     )
                 }
-            }
-        } else null,
-        supportingText = supporting?.let { text ->
-            {
-                Text(
-                    text,
-                    style = SofrehText.Caption.copy(
-                        color = if (errorText != null) SofrehColors.Error else SofrehColors.TextMuted,
-                    ),
-                )
-            }
-        },
-        visualTransformation = if (isPassword && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = SofrehColors.GreenText,
-            unfocusedBorderColor = SofrehColors.Border,
-            errorBorderColor = SofrehColors.Error,
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
-            errorContainerColor = Color.White,
-            cursorColor = SofrehColors.Green,
-            errorCursorColor = SofrehColors.Error,
-            focusedLeadingIconColor = SofrehColors.GreenText,
-            unfocusedLeadingIconColor = SofrehColors.TextMuted,
-            errorLeadingIconColor = SofrehColors.Error,
-            focusedTrailingIconColor = SofrehColors.TextMuted,
-            unfocusedTrailingIconColor = SofrehColors.TextMuted,
-            errorTrailingIconColor = SofrehColors.Error,
-        ),
-    )
+            },
+            visualTransformation = if (isPassword && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = SofrehColors.Rose,
+                unfocusedBorderColor = SofrehColors.Hairline,
+                errorBorderColor = SofrehColors.Coral,
+                focusedContainerColor = SofrehColors.Canvas,
+                unfocusedContainerColor = SofrehColors.Canvas,
+                errorContainerColor = SofrehColors.Canvas,
+                cursorColor = SofrehColors.Ink,
+                errorCursorColor = SofrehColors.Coral,
+                focusedLeadingIconColor = SofrehColors.Muted,
+                unfocusedLeadingIconColor = SofrehColors.Muted,
+                errorLeadingIconColor = SofrehColors.Coral,
+                focusedTrailingIconColor = SofrehColors.Muted,
+                unfocusedTrailingIconColor = SofrehColors.Muted,
+                errorTrailingIconColor = SofrehColors.Coral,
+            ),
+        )
+    }
 }
 
 @Composable
 fun GradientButton(
     text: String,
     modifier: Modifier = Modifier,
+    icon: ImageVector? = Icons.AutoMirrored.Outlined.Login,
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val alpha = if (enabled) 1f else 0.55f
-    Row(
-        modifier
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
-            .background(BrandGradient, RoundedCornerShape(20.dp), alpha = alpha)
-            .clickable(enabled = enabled, onClick = onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+            .height(52.dp)
+            .shadow(
+                elevation = 8.dp,
+                shape = RoundedCornerShape(16.dp),
+                spotColor = SofrehColors.Rose.copy(alpha = 0.55f),
+                ambientColor = SofrehColors.Rose.copy(alpha = 0.35f),
+            ),
+        shape = RoundedCornerShape(16.dp),
+        color = SofrehColors.Rose.copy(alpha = alpha),
+        contentColor = SofrehColors.Ink,
     ) {
-        Text(text, style = SofrehText.Button)
-        Spacer(Modifier.width(10.dp))
-        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Icon(icon, contentDescription = null, tint = SofrehColors.Ink, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(text, style = SofrehText.Button)
+        }
     }
 }
 

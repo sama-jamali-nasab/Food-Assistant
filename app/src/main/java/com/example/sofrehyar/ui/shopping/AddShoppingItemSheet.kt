@@ -3,27 +3,26 @@ package com.example.sofrehyar.ui.shopping
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.sofrehyar.ui.theme.VazirmatnFontFamily
-
-private val SheetOrange = Color(0xFFF05D0E)
-private val SheetText = Color(0xFF2B1A10)
-private val SheetMuted = Color(0xFF968A7F)
-private val SheetBorder = Color(0xFFE9E4DC)
+import com.example.sofrehyar.presentation.auth.components.GradientButton
+import com.example.sofrehyar.ui.theme.SofrehColors
+import com.example.sofrehyar.ui.theme.SofrehText
 
 private val baseUnits = listOf("عدد", "گرم", "کیلوگرم", "لیتر", "بسته", "پیمانه")
 
@@ -31,7 +30,7 @@ private val baseUnits = listOf("عدد", "گرم", "کیلوگرم", "لیتر",
 @Composable
 fun AddShoppingItemSheet(
     onDismiss: () -> Unit,
-    onAdd: (ShoppingItem) -> Unit
+    onAdd: (ShoppingItem) -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
@@ -41,63 +40,71 @@ fun AddShoppingItemSheet(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         ModalBottomSheet(
             onDismissRequest = onDismiss,
-            containerColor = Color.White,
-            contentColor = SheetText,
+            containerColor = SofrehColors.Canvas,
+            contentColor = SofrehColors.Ink,
             dragHandle = {
                 Box(
                     modifier = Modifier
                         .padding(top = 10.dp, bottom = 4.dp)
-                        .width(58.dp)
-                        .height(6.dp)
+                        .width(40.dp)
+                        .height(4.dp)
                         .background(
-                            color = Color(0xFFE5E0D7),
-                            shape = RoundedCornerShape(50)
-                        )
+                            color = SofrehColors.Hairline,
+                            shape = CircleShape,
+                        ),
                 )
             },
-            shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-            scrimColor = Color.Black.copy(alpha = 0.28f)
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            scrimColor = Color.Black.copy(alpha = 0.3f),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 22.dp)
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
                     text = "افزودن به لیست خرید",
-                    modifier = Modifier.fillMaxWidth(),
-                    fontFamily = VazirmatnFontFamily,
-                    fontSize = 23.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SheetText
+                    style = SofrehText.SheetTitle.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
                 )
 
-                Spacer(Modifier.height(30.dp))
+                Spacer(Modifier.height(4.dp))
 
-                FieldLabel("نام ماده")
+                // Name Field
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(text = "نام ماده", style = SofrehText.FieldLabel)
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("مثلاً گوجه‌فرنگی", style = SofrehText.FieldPlaceholder) },
+                        textStyle = SofrehText.FieldInput,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = SofrehColors.Rose,
+                            unfocusedBorderColor = SofrehColors.Hairline,
+                            focusedContainerColor = SofrehColors.Paper,
+                            unfocusedContainerColor = SofrehColors.Paper,
+                            cursorColor = SofrehColors.Ink,
+                        ),
+                    )
+                }
 
-                Spacer(Modifier.height(8.dp))
-
-                ShoppingInput(
-                    value = name,
-                    onValueChange = { name = it },
-                    placeholder = "مثلاً گوجه‌فرنگی",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(Modifier.height(22.dp))
-
+                // Amount & Unit Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        FieldLabel("واحد")
-                        Spacer(Modifier.height(8.dp))
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(text = "واحد", style = SofrehText.FieldLabel)
                         ExposedDropdownMenuBox(
                             expanded = unitMenuOpen,
-                            onExpandedChange = { unitMenuOpen = it }
+                            onExpandedChange = { unitMenuOpen = it },
                         ) {
                             OutlinedTextField(
                                 value = unit,
@@ -105,76 +112,85 @@ fun AddShoppingItemSheet(
                                 readOnly = true,
                                 modifier = Modifier
                                     .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
-                                    .fillMaxWidth()
-                                    .height(64.dp),
+                                    .fillMaxWidth(),
                                 singleLine = true,
                                 trailingIcon = {
                                     Icon(
                                         imageVector = Icons.Filled.KeyboardArrowDown,
                                         contentDescription = "انتخاب واحد",
-                                        tint = SheetMuted
+                                        tint = SofrehColors.Muted,
                                     )
                                 },
-                                textStyle = TextStyle(
-                                    fontFamily = VazirmatnFontFamily,
-                                    fontSize = 18.sp,
-                                    color = SheetText
-                                ),
-                                shape = RoundedCornerShape(22.dp),
+                                textStyle = SofrehText.FieldInput,
+                                shape = RoundedCornerShape(12.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = SheetBorder,
-                                    unfocusedBorderColor = SheetBorder,
-                                    focusedContainerColor = Color.White,
-                                    unfocusedContainerColor = Color.White,
-                                    cursorColor = SheetOrange
-                                )
+                                    focusedBorderColor = SofrehColors.Rose,
+                                    unfocusedBorderColor = SofrehColors.Hairline,
+                                    focusedContainerColor = SofrehColors.Paper,
+                                    unfocusedContainerColor = SofrehColors.Paper,
+                                    cursorColor = SofrehColors.Ink,
+                                ),
                             )
 
                             ExposedDropdownMenu(
                                 expanded = unitMenuOpen,
                                 onDismissRequest = { unitMenuOpen = false },
-                                modifier = Modifier.background(Color.White)
+                                modifier = Modifier.background(SofrehColors.Paper),
                             ) {
                                 baseUnits.forEach { u ->
                                     DropdownMenuItem(
                                         text = {
                                             Text(
                                                 text = u,
-                                                fontFamily = VazirmatnFontFamily,
-                                                fontSize = 16.sp,
-                                                color = SheetText
+                                                style = SofrehText.FieldInput,
                                             )
                                         },
                                         onClick = {
                                             unit = u
                                             unitMenuOpen = false
-                                        }
+                                        },
                                     )
                                 }
                             }
                         }
                     }
 
-                    Column(modifier = Modifier.weight(1f)) {
-                        FieldLabel("مقدار")
-                        Spacer(Modifier.height(8.dp))
-                        ShoppingInput(
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(text = "مقدار", style = SofrehText.FieldLabel)
+                        OutlinedTextField(
                             value = amount,
                             onValueChange = { amount = it },
-                            placeholder = "مثلاً ۵۰۰",
-                            keyboardType = KeyboardType.Decimal,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            placeholder = { Text("مثلاً ۵۰۰", style = SofrehText.FieldPlaceholder) },
+                            textStyle = SofrehText.FieldInput,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = SofrehColors.Rose,
+                                unfocusedBorderColor = SofrehColors.Hairline,
+                                focusedContainerColor = SofrehColors.Paper,
+                                unfocusedContainerColor = SofrehColors.Paper,
+                                cursorColor = SofrehColors.Ink,
+                            ),
                         )
                     }
                 }
 
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(12.dp))
 
+                // Actions Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Button(
+                    GradientButton(
+                        text = "افزودن",
+                        icon = Icons.Default.Add,
+                        modifier = Modifier.weight(1f),
                         onClick = {
                             val cleanName = name.trim()
                             if (cleanName.isNotEmpty()) {
@@ -184,101 +200,35 @@ fun AddShoppingItemSheet(
                                         name = cleanName,
                                         amount = listOf(amount.trim(), unit.trim())
                                             .filter { it.isNotEmpty() }
-                                            .joinToString(" ")
-                                    )
+                                            .joinToString(" "),
+                                    ),
                                 )
                                 onDismiss()
                             }
                         },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(58.dp),
-                        shape = RoundedCornerShape(30.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = SheetOrange
-                        )
-                    ) {
-                        Text(
-                            "افزودن",
-                            fontFamily = VazirmatnFontFamily,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    )
 
-                    OutlinedButton(
+                    Surface(
                         onClick = onDismiss,
                         modifier = Modifier
                             .weight(1f)
-                            .height(58.dp),
-                        shape = RoundedCornerShape(30.dp),
-                        border = BorderStroke(
-                            width = 1.5.dp,
-                            color = SheetOrange
-                        ),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = SheetOrange
-                        )
+                            .height(52.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = SofrehColors.Paper,
+                        border = BorderStroke(1.dp, SofrehColors.Hairline),
                     ) {
-                        Text(
-                            "لغو",
-                            fontFamily = VazirmatnFontFamily,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "لغو",
+                                style = SofrehText.Button.copy(color = SofrehColors.Ink),
+                            )
+                        }
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun FieldLabel(text: String) {
-    Text(
-        text = text,
-        fontFamily = VazirmatnFontFamily,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Medium,
-        color = SheetMuted
-    )
-}
-
-@Composable
-private fun ShoppingInput(
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    modifier: Modifier = Modifier,
-    keyboardType: KeyboardType = KeyboardType.Text
-) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier.height(64.dp),
-            singleLine = true,
-            placeholder = {
-                Text(
-                    placeholder,
-                    fontFamily = VazirmatnFontFamily,
-                    color = SheetMuted
-                )
-            },
-            textStyle = TextStyle(
-                fontFamily = VazirmatnFontFamily,
-                fontSize = 18.sp,
-                color = SheetText
-            ),
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            shape = RoundedCornerShape(22.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = SheetBorder,
-                unfocusedBorderColor = SheetBorder,
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                cursorColor = SheetOrange
-            )
-        )
     }
 }
